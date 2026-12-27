@@ -3,6 +3,7 @@ from pathlib import Path
 from django.core.files.storage import default_storage
 from django.db import DatabaseError
 from django.http import FileResponse, Http404, HttpResponse
+from django.utils.log import log_response
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
@@ -15,8 +16,10 @@ def health(request):
     """An empty, migrated shop is healthy. Do not expose database diagnostics."""
     try:
         Product.objects.exists()
-    except DatabaseError:
-        return HttpResponse(status=503)
+    except DatabaseError as error:
+        response = HttpResponse(status=503)
+        log_response("Database health check failed", response=response, request=request, exception=error)
+        return response
     return HttpResponse("ok", content_type="text/plain")
 
 

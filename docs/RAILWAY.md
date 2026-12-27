@@ -85,6 +85,30 @@ In the active Railway environment, open the Django web service's **Variables** t
 2. Check the database reference and generated domain, then apply the pending changes and deploy. Migrations and Gunicorn require the live settings.
 3. If the error is still from `collectstatic`, check that the deployed commit includes `ecomm/static_settings.py` and the build log includes `--settings=ecomm.static_settings`. Use the build command in `railway.toml` and remove any stale command override. This settings module is for static collection only. Leave `DJANGO_SETTINGS_MODULE` unset in Railway variables so the site and migrations use the regular settings.
 
+### If the homepage returns 500
+
+1. Keep `DEBUG=False`. Visit `/healthz/` on the same hostname. HTTP 200 with `ok` means Django could query the product table, including an empty one. A 503 from this Django view means that query raised a database error. A 200 on the admin sign-in page alone does not test the catalogue.
+2. Open the web service's active deployment and select [Deploy Logs](https://docs.railway.com/observability/logs). Refresh the failing page once and search for `ERROR request_id=`. Match the ID in HTTP Logs. Production logs include the exception class, file locations and a database error code or category when available. The web responses stay generic.
+3. Check that the Postgres service and its volume are online in the same environment as the web service. Check the web service's `DATABASE_URL` reference in the Railway variable picker. Avoid pasting credentials in a support chat.
+4. To check the running app directly, use the Railway SSH instructions in section 4. Run the following **inside the web service**. Both commands are read-only.
+
+```sh
+python manage.py showmigrations products
+python manage.py shell -c 'from products.models import Product; print(Product.objects.exists())'
+```
+
+Both `True` and `False` indicate a successful query. If either command fails, inspect the final exception privately. Never share an unredacted database URL or traceback.
+
+| Diagnostic | What to check |
+| --- | --- |
+| `reason=dns`, `connection-refused` or `timeout` | Check Postgres status, logs, private connection reference and environment. |
+| `reason=authentication` or `sqlstate=28P01` | Check the database credentials referenced by the web service. |
+| `sqlstate=42P01` or `42703` | A table or column is missing. Confirm the database is the intended one. Check the pre-deploy migration logs and look for unchecked migrations. Back up the intended database before applying pending migrations. |
+| `sqlstate=42501` | Check database role permissions. |
+| `sqlstate=53300` or `reason=connection-limit` | Check database connection limits and active connections. |
+
+If the deployment fails before the new code starts, check the pre-deploy logs for `python manage.py migrate --noinput`. Never reset the live database, delete its volume or fake migrations to clear an error.
+
 ## 4. Create the production admin
 
 Install the [Railway CLI](https://docs.railway.com/cli) on your Mac. If you have Homebrew, run `brew install railway`. In the project folder run the commands below. Link to the correct project and production environment. Replace `YOUR_WEB_SERVICE` with the name of the Django service.

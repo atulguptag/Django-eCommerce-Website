@@ -13,11 +13,12 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import DatabaseError
+from django.db import DatabaseError, OperationalError, ProgrammingError
 from django.http import Http404
 from django.test import RequestFactory, TestCase, override_settings
 from PIL import Image
 
+from ecomm.diagnostics import RequestErrorFormatter
 from ecomm.views import catalogue_photo
 from products.admin import CataloguePhotoField
 
@@ -103,6 +104,37 @@ class ProductionSettingsTests(TestCase):
 
 
 class DeploymentTests(TestCase):
+    def test_private_database_log_identifies_request_without_leaking_details(self):
+        error = OperationalError("connection refused: postgresql://owner:secret-marker@db/shop")
+        with self.assertLogs("django.request", level="ERROR") as logs, patch(
+            "ecomm.views.Product.objects.exists", side_effect=error
+        ):
+            response = self.client.get("/healthz/?key=query-marker", HTTP_X_RAILWAY_REQUEST_ID="sample-123")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.content, b"")
+        self.assertEqual(len(logs.records), 1)
+        line = RequestErrorFormatter().format(logs.records[0])
+        self.assertIn("request_id=sample-123 status=503 route=/healthz/", line)
+        self.assertIn("error=OperationalError reason=connection-refused", line)
+        self.assertNotIn("secret-marker", line)
+        self.assertNotIn("query-marker", line)
+
+    def test_homepage_log_includes_sqlstate_without_database_message(self):
+        error = ProgrammingError("private SQL")
+        error.__cause__ = Exception("private driver details")
+        error.__cause__.sqlstate = "42P01"
+        self.client.raise_request_exception = False
+        with self.assertLogs("django.request", level="ERROR") as logs, patch(
+            "home.views.Catalogue", side_effect=error
+        ):
+            response = self.client.get("/")
+        self.assertEqual(response.status_code, 500)
+        line = RequestErrorFormatter().format(logs.records[0])
+        self.assertIn("status=500 route=/ error=ProgrammingError sqlstate=42P01", line)
+        self.assertNotIn("private SQL", line)
+        self.assertNotIn("private driver details", line)
+        self.assertNotIn(b"private SQL", response.content)
+
     def test_healthcheck_probes_database(self):
         self.assertContains(self.client.get("/healthz/"), "ok")
         with patch("ecomm.views.Product.objects.exists", side_effect=DatabaseError("private details")):
