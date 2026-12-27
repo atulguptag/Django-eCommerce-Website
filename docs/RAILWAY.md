@@ -73,7 +73,13 @@ You can also set `STORE_CONTACT_NUMBER`, `STORE_LOCATION`, `STORE_MAP_URL` and `
 
 - Django automatically accepts the generated domain and Railway's health check host. If needed, set `ALLOWED_HOSTS` to the exact web hostname or a comma-separated list of additional hostnames. Omit protocols, paths and wildcards. Same-origin admin login needs no extra CSRF setting.
 - Only enable `TRUST_PROXY_HTTPS` behind a trusted proxy that replaces the forwarded protocol header. Production requires PostgreSQL with TLS. The local `.env` can keep `DEBUG=True` and an empty `DATABASE_URL` for SQLite.
-- Apply the changes and deploy. [railway.toml](../railway.toml) collects static assets for WhiteNoise, runs migrations, starts Gunicorn on Railway's port and checks `/healthz/`. A successful health check returns `ok` after querying the product table. If the build reports missing hosts, set `ALLOWED_HOSTS` explicitly to the generated hostname and redeploy.
+- Review and deploy the [Railway variable changes](https://docs.railway.com/variables). [railway.toml](../railway.toml) collects static assets for WhiteNoise, runs migrations, starts Gunicorn on Railway's port and checks `/healthz/`. A successful health check returns `ok` after querying the product table. If migration reports missing hosts, set `ALLOWED_HOSTS` explicitly to the generated hostname and redeploy.
+
+### If deployment says SECRET_KEY is missing
+
+1. In the active Railway environment, open the Django web service's **Variables** tab. Set `SECRET_KEY` there. A key stored only in the database service or your Mac's `.env` is unavailable to the web service. Reuse your existing production key if you already have one.
+2. Check the database reference and generated domain, then apply the pending changes and deploy. Migrations and Gunicorn require the live settings.
+3. If the error is still from `collectstatic`, check that the deployed commit includes `ecomm/static_settings.py` and the build log includes `--settings=ecomm.static_settings`. Use the build command in `railway.toml` and remove any stale command override. This settings module is for static collection only. Leave `DJANGO_SETTINGS_MODULE` unset in Railway variables so the site and migrations use the regular settings.
 
 ## 4. Create the production admin
 

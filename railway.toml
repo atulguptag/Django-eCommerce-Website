@@ -1,6 +1,6 @@
 [build]
 builder = "RAILPACK"
-buildCommand = "python manage.py collectstatic --noinput --ignore=preview --ignore=demo-supplement.jpg --ignore=legacy.css"
+buildCommand = "python manage.py collectstatic --settings=ecomm.static_settings --noinput --ignore=preview --ignore=demo-supplement.jpg --ignore=legacy.css"
 
 [deploy]
 preDeployCommand = ["python manage.py migrate --noinput"]

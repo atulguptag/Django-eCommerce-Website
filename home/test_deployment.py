@@ -1,6 +1,10 @@
 import io
 import os
 import runpy
+import shlex
+import subprocess
+import sys
+import tomllib
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -19,6 +23,21 @@ from products.admin import CataloguePhotoField
 
 
 class ProductionSettingsTests(SimpleTestCase):
+    def test_railway_collectstatic_without_runtime_credentials(self):
+        config = tomllib.loads((settings.BASE_DIR / "railway.toml").read_text())
+        command = shlex.split(config["build"]["buildCommand"])
+        self.assertEqual(command[:3], ["python", "manage.py", "collectstatic"])
+        result = subprocess.run(
+            [sys.executable, *command[1:], "--dry-run"],
+            cwd=settings.BASE_DIR,
+            # Blank values also override any developer credentials in .env.
+            env={"SECRET_KEY": "", "DATABASE_URL": "", "RAILWAY_ENVIRONMENT_ID": "test"},
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def load_settings(self, **overrides):
         env = {
             "SECRET_KEY": "only-for-django-settings-tests-" * 3,
@@ -54,6 +73,7 @@ class ProductionSettingsTests(SimpleTestCase):
             ("RAILWAY_PUBLIC_DOMAIN", ""),
             ("ALLOWED_HOSTS", "*"),
             ("CSRF_TRUSTED_ORIGINS", "https://*.example.org"),
+            ("SECRET_KEY", ""),
             ("SECRET_KEY", "replace-me"),
             ("DEBUG", "True"),
         ):

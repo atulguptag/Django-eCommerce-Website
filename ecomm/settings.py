@@ -1,14 +1,15 @@
 """Django settings for the storefront and its staff dashboard."""
-from pathlib import Path
-
 import dj_database_url
 from decouple import Csv, config
 from django.core.exceptions import ImproperlyConfigured
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+from ecomm.static_settings import BASE_DIR, STATIC_ROOT, STATIC_URL, STATICFILES_DIRS, STORAGES
+
 TEMPLATE_DIR = BASE_DIR / "templates"
 
-SECRET_KEY = config("SECRET_KEY")
+SECRET_KEY = config("SECRET_KEY", default="")
+if not SECRET_KEY.strip():
+    raise ImproperlyConfigured("Set SECRET_KEY in the web service variables, or in .env for local development.")
 DEBUG = config("DEBUG", default=False, cast=bool)
 STORE_PREVIEW = DEBUG and config("STORE_PREVIEW", default=False, cast=bool)
 RAILWAY_DOMAIN = config("RAILWAY_PUBLIC_DOMAIN", default="").strip()
@@ -156,14 +157,6 @@ USE_I18N = True
 USE_TZ = True
 
 
-STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
-# Only the bundled font library is static. Never collect uploaded files.
-STATICFILES_DIRS = [BASE_DIR / "static", ("fonts/fontawesome", BASE_DIR / "public/media/fonts/fontawesome")]
-STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
-}
 MEDIA_ROOT = BASE_DIR / ("public/media" if DEBUG else "uploads")
 MEDIA_URL = "/media/"
 
