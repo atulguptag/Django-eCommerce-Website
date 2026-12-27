@@ -13,7 +13,8 @@ if not SECRET_KEY.strip():
 DEBUG = config("DEBUG", default=False, cast=bool)
 STORE_PREVIEW = DEBUG and config("STORE_PREVIEW", default=False, cast=bool)
 RAILWAY_DOMAIN = config("RAILWAY_PUBLIC_DOMAIN", default="").strip()
-if DEBUG and config("RAILWAY_ENVIRONMENT_ID", default=""):
+RAILWAY_ENVIRONMENT_ID = config("RAILWAY_ENVIRONMENT_ID", default="").strip()
+if DEBUG and RAILWAY_ENVIRONMENT_ID:
     raise ImproperlyConfigured("Disable DEBUG before deploying to Railway.")
 
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1" if DEBUG else "", cast=Csv())
@@ -25,11 +26,13 @@ if not DEBUG:
     if not ALLOWED_HOSTS or any(not host or "*" in host or host.startswith(".") or "/" in host
                                 for host in ALLOWED_HOSTS):
         raise ImproperlyConfigured("Provide exact ALLOWED_HOSTS or a Railway public domain.")
-    if config("RAILWAY_ENVIRONMENT_ID", default="") or RAILWAY_DOMAIN:
+    on_railway = bool(RAILWAY_ENVIRONMENT_ID or RAILWAY_DOMAIN)
+    if on_railway:
         ALLOWED_HOSTS.append("healthcheck.railway.app")
 
-    # Only trust this header behind a proxy which overwrites client-supplied values.
-    if config("TRUST_PROXY_HTTPS", default=False, cast=bool):
+    # Railway terminates TLS and sets X-Forwarded-Proto on the internal request.
+    # Other hosts must explicitly opt in behind a trusted proxy.
+    if config("TRUST_PROXY_HTTPS", default=on_railway, cast=bool):
         SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]

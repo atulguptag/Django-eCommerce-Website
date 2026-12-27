@@ -72,8 +72,12 @@ STORE_CITY=Kanpur
 You can also set `STORE_CONTACT_NUMBER`, `STORE_LOCATION`, `STORE_MAP_URL` and `STORE_INSTAGRAM_URL`. Check those values before sharing the store.
 
 - Django automatically accepts the generated domain and Railway's health check host. If needed, set `ALLOWED_HOSTS` to the exact web hostname or a comma-separated list of additional hostnames. Omit protocols, paths and wildcards. Same-origin admin login needs no extra CSRF setting.
-- Only enable `TRUST_PROXY_HTTPS` behind a trusted proxy that replaces the forwarded protocol header. Production requires PostgreSQL with TLS. The local `.env` can keep `DEBUG=True` and an empty `DATABASE_URL` for SQLite.
+- Django automatically trusts the [HTTPS header supplied by Railway](https://docs.railway.com/networking/public-networking/specs-and-limits) when Railway provides its environment ID or public domain. Elsewhere, enable `TRUST_PROXY_HTTPS` only behind a trusted proxy that replaces the forwarded protocol header. Production requires PostgreSQL with TLS. The local `.env` can keep `DEBUG=True` and an empty `DATABASE_URL` for SQLite.
 - Review and deploy the [Railway variable changes](https://docs.railway.com/variables). [railway.toml](../railway.toml) collects static assets for WhiteNoise, runs migrations, starts Gunicorn on Railway's port and checks `/healthz/`. A successful health check returns `ok` after querying the product table. If migration reports missing hosts, set `ALLOWED_HOSTS` explicitly to the generated hostname and redeploy.
+
+### If the browser shows ERR_TOO_MANY_REDIRECTS
+
+In the active Railway environment, open the Django web service's **Variables** tab. Set `TRUST_PROXY_HTTPS=True` and deploy the change. An explicit `False` overrides automatic detection. Leave HTTPS redirects and secure cookies enabled. Check the homepage with `curl -sS -D - -o /dev/null https://YOUR_HOSTNAME/`. Expect HTTP 200. If the browser remembers an old redirect, try a private window.
 
 ### If deployment says SECRET_KEY is missing
 

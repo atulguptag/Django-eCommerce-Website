@@ -15,14 +15,14 @@ from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import DatabaseError
 from django.http import Http404
-from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from PIL import Image
 
 from ecomm.views import catalogue_photo
 from products.admin import CataloguePhotoField
 
 
-class ProductionSettingsTests(SimpleTestCase):
+class ProductionSettingsTests(TestCase):
     def test_railway_collectstatic_without_runtime_credentials(self):
         config = tomllib.loads((settings.BASE_DIR / "railway.toml").read_text())
         command = shlex.split(config["build"]["buildCommand"])
@@ -43,7 +43,6 @@ class ProductionSettingsTests(SimpleTestCase):
             "SECRET_KEY": "only-for-django-settings-tests-" * 3,
             "RAILWAY_PUBLIC_DOMAIN": "test-shop.up.railway.app",
             "RAILWAY_ENVIRONMENT_ID": "test",
-            "TRUST_PROXY_HTTPS": "True",
             "STORE_PREVIEW": "True",
             "DATABASE_URL": "postgresql://owner@example.invalid/shop",
             **overrides,
@@ -64,6 +63,28 @@ class ProductionSettingsTests(SimpleTestCase):
             self.assertTrue(config[setting])
         self.assertEqual(config["SECURE_PROXY_SSL_HEADER"], ("HTTP_X_FORWARDED_PROTO", "https"))
         self.assertNotIn("SECURE_PROXY_SSL_HEADER", self.load_settings(TRUST_PROXY_HTTPS="False"))
+
+    def test_railway_https_reaches_store_instead_of_redirecting_to_itself(self):
+        config = self.load_settings()
+        host = config["RAILWAY_DOMAIN"]
+        with self.settings(
+            ALLOWED_HOSTS=config["ALLOWED_HOSTS"],
+            SECURE_PROXY_SSL_HEADER=config.get("SECURE_PROXY_SSL_HEADER"),
+            SECURE_SSL_REDIRECT=config["SECURE_SSL_REDIRECT"],
+            SECURE_REDIRECT_EXEMPT=config["SECURE_REDIRECT_EXEMPT"],
+        ):
+            for path in ("/", "/admin/login/"):
+                with self.subTest(path=path):
+                    response = self.client.get(path, HTTP_HOST=host, HTTP_X_FORWARDED_PROTO="https")
+                    self.assertEqual(response.status_code, 200)
+            redirect = self.client.get("/", HTTP_HOST=host)
+            self.assertRedirects(redirect, f"https://{host}/", status_code=301, fetch_redirect_response=False)
+            self.assertEqual(self.client.get("/healthz/", HTTP_HOST="healthcheck.railway.app").status_code, 200)
+
+    def test_non_railway_proxy_trust_requires_opt_in(self):
+        env = dict(RAILWAY_ENVIRONMENT_ID="", RAILWAY_PUBLIC_DOMAIN="", ALLOWED_HOSTS="store.example.org")
+        self.assertNotIn("SECURE_PROXY_SSL_HEADER", self.load_settings(**env))
+        self.assertIn("SECURE_PROXY_SSL_HEADER", self.load_settings(**env, TRUST_PROXY_HTTPS="True"))
 
     def test_rejects_unsafe_deployment(self):
         for field, value in (
