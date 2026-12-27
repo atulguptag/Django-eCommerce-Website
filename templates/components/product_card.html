@@ -1,0 +1,21 @@
+{% url 'get_product' product.slug as resolved_product_url %}
+<article class="overflow-hidden rounded-md border border-line bg-surface">
+  <a href="{% if product_url %}{{ product_url }}{% else %}{{ resolved_product_url }}{% endif %}" class="group block focus-visible:outline-offset-[-3px]">
+    <div class="flex aspect-square items-center justify-center bg-canvas p-3 sm:p-5">
+      {% if product.primary_image_url %}
+        <img src="{{ product.primary_image_url }}" alt="{{ product.product_name }}" loading="lazy" class="h-full w-full object-contain transition-transform duration-150 group-hover:scale-[1.02]">
+      {% else %}
+        <span class="flex h-full w-full flex-col items-center justify-center gap-3 border border-dashed border-line text-muted">
+          <i class="fas fa-box-open text-2xl" aria-hidden="true"></i>
+          <span class="text-center text-xs">Image coming soon</span>
+        </span>
+      {% endif %}
+    </div>
+    <div class="space-y-2 p-3 sm:p-4">
+      {% if product.brand %}<p class="type-label">{{ product.brand.name }}</p>{% endif %}
+      <h3 class="type-card min-h-10 text-brand-ink group-hover:text-brand-orange-deep">{{ product.product_name }}</h3>
+      {% if product.primary_variant %}<p class="type-meta">{{ product.primary_variant.size_weight }}{% if product.primary_variant.flavour %} · {{ product.primary_variant.flavour }}{% endif %}</p>{% endif %}
+      {% include 'components/price.html' with selling_price=product.display_selling_price mrp=product.display_mrp discount_percentage=product.discount_percentage only %}
+    </div>
+  </a>
+</article>

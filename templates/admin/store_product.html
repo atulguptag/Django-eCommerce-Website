@@ -1,0 +1,29 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+{% block bodyclass %}{{ block.super }} store-admin editor{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}
+<a class="return-products" href="{% url 'admin:index' %}">← All products</a>
+<h1>{% if add %}Add product{% elif has_change_permission %}Edit product{% else %}Product details{% endif %}</h1>
+{% endblock %}
+{% block extrahead %}{{ block.super }}<script defer src="{% static 'js/admin-product.js' %}"></script>{% endblock %}
+{% block after_related_objects %}
+  {% if has_change_permission or add %}
+    <aside class="preview-card">
+      <h2>Live preview</h2>
+      <div class="preview-photo">
+        <img id="preview-img" alt="" {% if original.primary_image_url and 'via.placeholder.com' not in original.primary_image_url %}src="{{ original.primary_image_url }}"{% else %}hidden{% endif %}>
+        <span id="preview-empty">Add a product photo</span>
+        <span id="preview-off" hidden></span>
+      </div>
+      <p class="kicker" id="preview-brand"></p>
+      <h3 id="preview-title">Product name</h3>
+      <p id="preview-pack"></p>
+      <div class="preview-price"><strong id="preview-price">₹0</strong> <s id="preview-mrp"></s></div>
+      <p id="price-warning" role="status"></p>
+      <button class="primary" type="submit" name="_save" value="Save">Save product</button>
+      <a href="{% url 'admin:index' %}">Cancel</a>
+    </aside>
+  {% endif %}
+{% endblock %}

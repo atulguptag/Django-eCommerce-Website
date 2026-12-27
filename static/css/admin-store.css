@@ -1,0 +1,194 @@
+@font-face{font-family:Inter;src:url(../fonts/store/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Barlow;src:url(../fonts/store/barlow-italic.woff2) format("woff2");font-weight:800;font-style:italic;font-display:swap}
+:root {
+  --font-family-primary: Inter, sans-serif;
+  --orange: #ff701f;
+  --ink: #17181b;
+  --pale: #f5f6f8;
+  --rule: #e1e3e8;
+  --primary: #303237;
+  --secondary: #1c1c20;
+  --accent: #ff7a33;
+  --header-bg: var(--ink);
+  --header-color: white;
+  --header-branding-color: white;
+  --breadcrumbs-bg: #34363d;
+  --button-bg: #31343b;
+  --default-button-bg: #ae4206;
+  --default-button-hover-bg: #863207;
+  --link-fg: #993605;
+  --link-hover-color: #bd4300;
+  --link-selected-fg: #8e3103;
+  --body-fg: #18191d;
+  color-scheme: light;
+}
+body { font-family: Inter, sans-serif }
+#header { padding: 15px max(4vw, (100% - 1200px)/2); gap: 15px }
+.admin-logo { display: flex; align-items: center; gap: 12px; text-transform: uppercase; font: italic 800 24px/1 Barlow, sans-serif }
+.admin-logo small { display: block; font: 750 10px Inter,sans-serif; color: var(--orange); letter-spacing: 2px; margin-top: 6px }
+#user-tools { display: flex; gap: 22px; align-items: center; font: 500 13px Inter,sans-serif; text-transform: none; letter-spacing: 0 }
+#user-tools a, #user-tools #logout-form button { border: 0; font: inherit; text-transform: none; letter-spacing: normal }
+#user-tools strong { color: #bcbec5 }
+body.login { background: var(--pale) }
+body.login #container { max-width: min(92%,430px); border-radius: 18px; margin: 9vh auto; width: 430px; box-shadow: 0 15px 50px #16181b0d }
+body.login #header { padding: 22px; justify-content: center }
+body.login #content { padding: clamp(18px,5vw,36px) }
+body.login h1 { color: var(--ink); font-size: 28px; font-weight: 750; margin: 0 }
+body.login p { color: #62666f }
+body.login #login-form .form-row { padding-top: 14px }
+body.login #login-form label { font-weight: 600; font-size: 13px }
+body.login #login-form .form-row input { padding: 12px; border-radius: 8px; font-size: 16px }
+body.login #login-form .submit-row { padding: 0; margin: 24px 0 18px }
+body.login #login-form input[type=submit] { width: 100%; background: var(--orange); color: var(--ink); font-weight: 750; padding: 13px; border-radius: 9px }
+body.login .return-shop { display: block; text-align: center; font-size: 13px }
+body.login #footer { display: none }
+.store-admin { background: var(--pale) }
+.store-admin #content { width: min(92%,1200px); margin: 0 auto; padding: 42px 0; box-sizing: border-box }
+.store-admin h1 { font-size: clamp(30px,4vw,40px); font-weight: 760; color: var(--ink); margin: 0; letter-spacing: -1.5px }
+.store-admin h2 { font-size: 19px; letter-spacing: -.4px; font-weight: 700; margin: 0 0 18px }
+.store-admin .kicker { color: #a03c05; font-weight: 750; text-transform: uppercase; font-size: 11px; letter-spacing: 1.5px; margin: 0 0 6px }
+.dash-heading, .dashboard-filter, .table-bottom { display: flex; gap: 12px; align-items: center; justify-content: space-between }
+.store-admin .primary, .store-admin .subtle { display: inline-flex; justify-content: center; align-items: center; border: 1px solid transparent; min-height: 46px; box-sizing: border-box; padding: 10px 18px; color: var(--ink); background: var(--orange); border-radius: 9px; font: 700 14px Inter,sans-serif; cursor: pointer; gap: 6px }
+.primary span { font: 22px/1 Arial }
+.store-admin .primary:hover { background: #ff8b46 }
+.store-admin .subtle { border-color: var(--rule); background: white; min-height: 40px; font-weight: 600; font-size: 13px }
+.store-admin .subtle:hover { border-color: var(--ink) }
+.metrics, .admin-links > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-block: 24px }
+.metrics a, .admin-links a, .workspace, .preview-card, .editor #product_form > div > fieldset, .editor .inline-group { background: white; border-radius: 15px; border: 1px solid var(--rule); box-sizing: border-box }
+.metrics a, .admin-links a { padding: 22px; color: var(--ink); font-weight: 620; display: flex; justify-content: space-between; gap: 10px; align-items: center }
+.metrics a:hover,.admin-links a:hover { border-color: var(--orange) }
+.metrics strong { font-size: 29px; letter-spacing: -1px }
+.metrics a span::before,.status::before { content:""; display: inline-block; background: var(--orange); width: 9px; height: 9px; margin-right: 8px; border-radius: 100% }
+.metrics a:nth-child(2) span::before, .status.published::before { background: #158457 }
+.metrics a:last-child span::before, .status::before { background: #90939a }
+.workspace { overflow: hidden }
+.dashboard-filter { margin: 0; padding: 20px 22px }
+.store-admin :is(.dashboard-filter, #product_form) :is(input[type=text],input[type=number],input[type=url],input[type=search],textarea,select) {
+  box-sizing: border-box; margin: 0; font: 14px Inter,sans-serif; padding: 11px 13px; border: 1px solid #ced1d7; background: #fff; border-radius: 8px; height: auto; min-height: 42px; min-width: 0; max-width: 100%;
+}
+.store-admin .dashboard-filter input { flex: 1 }
+.store-admin .dashboard-filter select { max-width: 24% }
+.store-admin :is(input,select,textarea,button,a):focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+.product-line { display: grid; grid-template-columns: 2.7fr 1.05fr 1fr 1fr auto; align-items: center; border-top: 1px solid var(--rule); padding: 16px 22px; gap: 22px; font-size: 14px; overflow-wrap: anywhere }
+.product-line > :last-child { width: 72px }
+.table-head { background: #f8f9fa; font-weight: 650; font-size: 12px; color: #575d68; padding-block: 13px }
+.product-link, .row-price { display: flex; color: var(--ink); font-weight: 650; align-items: center; gap: 16px; line-height: 1.5 }
+.row-price { display: block; font-size: 16px }
+.product-link img,.no-image { flex: 0 0 56px; background: #f6f6f6; border-radius: 7px; object-fit: contain; height: 56px; width: 56px }
+.no-image { display: grid; place-items: center; font-size: 25px; color: #686e75 }
+.product-line small { display: block; font-size: 12px; font-weight: 500; color: #666b73; margin-top: 4px }
+.product-line b { color: #ae4206 }
+.status { background: #edeff1; color: #54575d; padding: 6px 10px; border-radius: 20px; justify-self: start; font-weight: 600; font-size: 12px; white-space: nowrap }
+.status.published { background: #e1f5ec; color: #116446 }
+.status::before { width: 7px; height: 7px; margin-right: 6px }
+.table-bottom { border-top: 1px solid var(--rule); padding: 16px 22px; color: #686c75; font-size: 13px }
+.table-bottom span { margin-right: auto }
+.dash-empty { text-align: center; padding: 40px 20px }
+.admin-hint { color: #606670; margin-top: 15px; font-size: 13px }
+.admin-links { margin-top: 38px }
+.admin-links > div { margin-top: 14px; gap: 12px }
+.admin-links a { padding: 16px 20px; border-radius: 10px }
+.admin-links span { color: #bd4906; font-size: 18px }
+
+/* Django keeps the formsets, validation errors and related-object popups. */
+.return-products { display: inline-block; margin-bottom: 15px; font-size: 14px; font-weight: 620 }
+.editor #content h1 { margin-bottom: 22px }
+.editor #product_form > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(300px,30%); gap: 18px; align-items: start }
+.editor #product_form > div > * { grid-column: 1; min-width: 0; margin: 0 }
+.editor #product_form > div > .preview-card { grid-column: 2; grid-row: 1/6; position: sticky; top: 18px; padding: 22px; overflow-wrap: anywhere }
+.preview-photo { background: var(--pale); position: relative; display: grid; place-items: center; height: clamp(164px,22vh,275px); border-radius: 11px; margin: 0 0 22px; color: #6a6d71; font-size: 13px }
+#preview-img { position: absolute; width: 88%; height: 88%; object-fit: contain; mix-blend-mode: multiply }
+#preview-off { position: absolute; top: 10px; left: 10px; background: #ffe5d2; color: #973807; border-radius: 6px; padding: 6px 9px; font-weight: 700 }
+.preview-card h3 { color: var(--ink); font-size: 19px; font-weight: 700; padding: 0; margin: 6px 0 }
+#preview-pack { font-size: 14px; color: #676a72 }
+.preview-price { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-top: 15px }
+#preview-price { font-size: 25px; font-weight: 720 }
+#preview-mrp { font-size: 14px; color: #6a6f79 }
+#price-warning { color: #b52219; font-weight: 600 }
+.preview-card .primary { width: 100%; margin-top: 15px }
+.preview-card a { display: block; text-align: center; font-weight: 600; margin-top: 16px }
+.editor #product_form > div > fieldset, .editor .inline-group { padding: 24px; scroll-margin: 18px }
+.editor .module h2 { font: 700 18px Inter,sans-serif; color: var(--ink); background: none; text-transform: none; margin: 0; padding: 0 0 15px }
+.editor .module .form-row { border: 0; padding: 0; margin: 0; min-width: 0; overflow: visible }
+.editor .aligned .form-row .flex-container { display: block }
+.editor .aligned .form-row .checkbox-row { display: flex; align-items: center; gap: 7px }
+.editor .aligned .form-row label { display: block; font-size: 13px; width: auto; color: #30323a; margin: 0 0 7px; padding: 0; font-weight: 600 }
+.editor .aligned .form-row label.required:after { content: " *"; color: #b33305 }
+.editor .aligned .form-row label.vCheckboxLabel { margin: 0 }
+.editor .aligned .form-row input[type=checkbox] { accent-color: #bb4208; width: 18px; height: 18px; margin: 0 }
+.editor .aligned .form-row .help { margin: 5px 0 0; padding: 0; font-size: 12px }
+.editor .aligned .form-row .related-widget-wrapper { display: flex; float: none; flex-wrap: nowrap; align-items: center; gap: 5px }
+.editor .related-widget-wrapper select { flex: 1 }
+.editor .aligned .form-row :is(input:not([type=checkbox]),textarea) { width: 100% }
+.editor #product_form > div > fieldset, .editor .inline-related fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; min-width: 0 }
+.editor .inline-group fieldset { min-width: 0; margin: 0 }
+.editor .module .fieldset-heading, .editor .field-product_name, .editor .field-product_desription { grid-column: 1/-1 }
+.editor .module .fieldset-heading { padding-bottom: 0 }
+.editor .inline-related h3 { padding: 12px; font-size: 13px; margin: 2px 0 18px; border-radius: 8px; border-bottom: 0; background: var(--pale); overflow-wrap: anywhere }
+.editor .inline-group .inline-related { padding: 0; margin-bottom: 20px }
+.editor .inline-related h3 .delete label { font-size: 12px; color: #93271d }
+.editor .inline-group .add-row { background: none; border: none; padding: 0 }
+.editor .inline-group .add-row a { display: inline-block; font-size: 14px; font-weight: 600; background-position: left center }
+.editor .aligned ul.errorlist { margin: 0 0 6px; padding: 0 }
+.editor .field-image_preview img { max-height: 115px; max-width: 100%; object-fit: contain }
+.editor .aligned .form-row .readonly,.editor .aligned .form-row .file-upload { padding: 0; margin: 0; overflow-wrap: anywhere }
+.editor .submit-row { border-radius: 12px; padding: 14px; background: white; display: flex; flex-wrap: wrap }
+.editor .submit-row input { border-radius: 7px; font-weight: 600 }
+.editor .submit-row .default { background: var(--orange); color: var(--ink) }
+
+@media (max-width: 1024px) {
+  #header { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center }
+  #user-tools { margin: 0; gap: 15px }
+  .product-line { grid-template-columns: 2.3fr 1fr 1fr auto; gap: 12px }
+  .product-line > :nth-child(2) { display: none }
+  .editor #product_form > div { grid-template-columns: minmax(0,1fr) 275px; gap: 12px }
+  .editor #product_form > div > fieldset, .editor .inline-group, .editor #product_form > div > .preview-card { padding: 16px }
+  .editor .aligned .form-row .related-widget-wrapper { gap: 2px; flex-wrap: wrap }
+  .editor .related-widget-wrapper select { flex-basis: 100% }
+}
+@media (max-width: 800px) {
+  .admin-logo { font-size: 21px }
+  .admin-logo img { height: 42px; width: 42px }
+  #user-tools { font-size: 12px; width: auto; flex-wrap: wrap; gap: 12px }
+  #user-tools strong { display: none }
+  .store-admin #content { padding: 24px 0 }
+  .metrics, .admin-links > div { gap: 8px }
+  .metrics a { padding: 12px; flex-direction: column; align-items: start; font-size: 12px; gap: 8px; border-radius: 10px }
+  .metrics strong { font-size: 23px }
+  .metrics a span::before { width: 6px; height: 6px; margin-right: 4px }
+  .admin-links > div { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .dashboard-filter { display: grid; padding: 14px; grid-template-columns: minmax(0,1fr) auto; gap: 8px }
+  .store-admin .dashboard-filter select { max-width: 100%; width: 100%; grid-row: 2 }
+  .product-line { grid-template-columns: minmax(0,1fr) auto; gap: 12px; padding: 14px }
+  .product-line > :last-child { grid-row: 1; grid-column: 2; width: 62px }
+  .product-link { gap: 10px; font-size: 13px }
+  .product-link img,.no-image { flex-basis: 42px; width: 42px; height: 42px }
+  .status { justify-self: end }
+  .table-head { display: none }
+  .admin-links a { padding: 12px; font-size: 13px }
+  .editor #product_form > div { grid-template-columns: minmax(0,1fr) }
+  .editor #product_form > div > .preview-card { grid-column: 1; grid-row: auto; position: static }
+  .editor .preview-card .primary,.editor .preview-card a { display: none }
+  .editor .object-tools { margin: 0 0 14px; padding: 0 }
+  .editor .submit-row input { width: 100%; margin: 0 }
+  .editor .aligned .form-row .checkbox-row { flex-direction: row }
+  .editor .module .form-row .flex-container:not(.checkbox-row) { display: block }
+  .store-admin .primary { padding: 10px 12px; font-size: 13px }
+}
+@media (max-width: 540px) {
+  .editor #product_form > div > fieldset, .editor .inline-related fieldset { grid-template-columns: minmax(0,1fr) }
+  .metrics a { padding: 10px 6px; font-size: 11px }
+  .admin-logo { gap: 9px }
+  .store-admin .dashboard-filter select { padding-inline: 6px; font-size: 13px }
+  .editor .inline-related h3 { display: flex; flex-wrap: wrap; gap: 5px }
+  .editor .inline-related h3 .delete { float: none; margin: 0 }
+}
+.editor .module h2 { border: none }
+.editor .aligned .form-row > div { width: 100%; min-width: 0 }
+.editor .aligned .form-row .related-widget-wrapper { flex-direction: row }
+.editor .aligned .form-row .related-widget-wrapper-link { margin: 3px }
+.editor .aligned .form-row label { min-width: 0 }
+.editor .module .form-row input[type=file] { min-width: 0; max-width: 100% }
+.editor #product_variants-group .inline_label { font-weight: 500 }
+.store-admin a.product-link, .store-admin a.row-price { color: var(--ink) }
+.store-admin a.product-link:hover, .store-admin a.row-price:hover { color: var(--link-fg) }

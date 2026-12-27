@@ -1,3 +1,18 @@
+# Sardar Ji Supplement Wale
+
+Start with the **[store setup and editing guide](docs/STORE_GUIDE.md)** for running the site, managing products, changing the design and configuring WhatsApp.
+
+Use the **[Railway production guide](docs/RAILWAY.md)** for GitHub, PostgreSQL, HTTPS, the first production admin and database backups. The production catalogue starts empty. Uploaded image files are temporary unless you add persistent storage.
+
+```sh
+.venv/bin/python manage.py runserver 127.0.0.1:8000
+```
+
+Open [the store](http://127.0.0.1:8000/) or [Django Admin](http://127.0.0.1:8000/admin/). This catalogue uses WhatsApp enquiries. The payment and account flows in the original project are disabled.
+
+<details>
+<summary>Original upstream project notes, retained for reference</summary>
+
 # FootFusion: A Django eCommerce Website
 
 <div align="center">
@@ -162,3 +177,5 @@ Contributions are welcome! Please fork this repository and create a pull request
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+</details>

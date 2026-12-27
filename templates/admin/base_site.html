@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+{% block dark-mode-vars %}{% endblock %}
+{% block responsive %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin-store.css' %}">
+  <link rel="icon" href="{% static 'images/favicon.svg' %}">
+{% endblock %}
+{% block branding %}
+<a class="admin-logo" href="{% url 'admin:index' %}" aria-label="{{ site_header }}">
+  <img src="{{ storefront.logo_url }}" width="48" height="48" alt="">
+  <span>{{ storefront.name }}<small>Store admin</small></span>
+</a>
+{% endblock %}
+{% block welcome-msg %}<strong>{{ user.get_username }}</strong>{% endblock %}
+{% block userlinks %}
+  <a href="/" target="_blank" rel="noopener">View store ↗</a>
+  {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">Change password</a>{% endif %}
+  <form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+{% endblock %}

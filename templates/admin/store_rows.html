@@ -1,0 +1,30 @@
+{% load humanize %}
+{% if catalogue %}
+  <div class="product-line table-head"><span>Product</span><span>Category</span><span>Selling price</span><span>Visibility</span><span></span></div>
+  {% for product in catalogue %}
+    {% url 'admin:products_product_change' product.pk as edit_url %}
+    <div class="product-line">
+      <a class="product-link" href="{{ edit_url }}">
+        {% if product.primary_image_url and 'via.placeholder.com' not in product.primary_image_url %}<img src="{{ product.primary_image_url }}" width="56" height="56" alt="">{% else %}<span class="no-image">{{ product.product_name|first }}</span>{% endif %}
+        <span>{{ product.product_name }}<small>{{ product.brand|default:"" }}{% if product.is_featured %} <b>★ Featured</b>{% endif %}</small></span>
+      </a>
+      <span class="row-category">{{ product.category }}</span>
+      <a class="row-price" href="{{ edit_url }}#product_variants-group">
+        {% if product.display_selling_price %}₹{{ product.display_selling_price|floatformat:'-2'|intcomma }}{% else %}Set price{% endif %}
+        {% if product.catalogue_variants|length > 1 %}<small>{{ product.catalogue_variants|length }} options</small>{% endif %}
+      </a>
+      <span class="status {% if product.listed %}published{% endif %}">{% if product.listed %}Published{% else %}Hidden{% endif %}</span>
+      <a href="{{ edit_url }}" class="subtle">{% if can_edit %}Edit{% else %}View{% endif %}</a>
+    </div>
+  {% endfor %}
+  <div class="table-bottom">
+    <span>{{ catalogue.paginator.count }} product{{ catalogue.paginator.count|pluralize }}</span>
+    {% if catalogue.has_previous %}<a href="{% querystring page=catalogue.previous_page_number %}">← Previous</a>{% endif %}
+    {% if catalogue.has_next %}<a href="{% querystring page=catalogue.next_page_number %}">Next →</a>{% endif %}
+  </div>
+{% else %}
+  <div class="dash-empty">
+    {% if total %}<h2>No products match these filters</h2><a href="{% url 'admin:index' %}">Clear filters</a>
+    {% else %}<h2>Add your first product</h2><p>Choose a category, enter a price and upload a photo.</p>{% endif %}
+  </div>
+{% endif %}

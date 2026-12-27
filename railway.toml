@@ -1,0 +1,11 @@
+[build]
+builder = "RAILPACK"
+buildCommand = "python manage.py collectstatic --noinput --ignore=preview --ignore=demo-supplement.jpg --ignore=legacy.css"
+
+[deploy]
+preDeployCommand = ["python manage.py migrate --noinput"]
+startCommand = "gunicorn ecomm.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 60 --error-logfile -"
+healthcheckPath = "/healthz/"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

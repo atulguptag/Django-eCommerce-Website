@@ -1,0 +1,14 @@
+<footer class="bottom">
+  <div class="wrap">
+    <div class="foot-main">
+      <div><strong>{{ storefront.name }}</strong><p>{{ storefront.location|default:storefront.city }}</p></div>
+      <div class="foot-links">
+        {% if storefront.map_url %}<a href="{{ storefront.map_url }}">Directions ↗</a>{% endif %}
+        {% if storefront.phone_url %}<a href="{{ storefront.phone_url }}">{{ storefront.phone_number }}</a>{% endif %}
+        {% if storefront.instagram_url %}<a href="{{ storefront.instagram_url }}"><i class="fab fa-instagram"></i> Instagram</a>{% endif %}
+        {% if storefront.whatsapp_url %}<a class="btn chat" href="{{ storefront.whatsapp_url }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp us</a>{% else %}<a href="/contact/">Contact store</a>{% endif %}
+      </div>
+    </div>
+    <div class="foot-links legal"><span>© {% now 'Y' %} {{ storefront.name }}</span><a href="/about/">About</a>{% if user.is_staff %}<a href="{% url 'admin:index' %}">Manage store</a>{% endif %}<a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a></div>
+  </div>
+</footer>

@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="wordmark" href="{% url 'index' %}" aria-label="{{ storefront.name }} home">
+      {% if storefront.logo_url %}<img src="{{ storefront.logo_url }}" width="58" height="58" alt="">{% endif %}
+      {% if storefront.name == 'Sardar Ji Supplement Wale' %}<span>Sardar Ji<small>Supplement Wale</small></span>{% else %}<span>{{ storefront.name }}</span>{% endif %}
+    </a>
+    <nav id="navigation" aria-label="Main">
+      <a href="/" {% if request.path == '/' %}aria-current="page"{% endif %}>Home</a>
+      <a href="{% url 'catalogue' %}" {% if request.path == '/catalogue/' %}aria-current="page"{% endif %}>All products</a>
+      <a href="/#categories">Categories</a>
+      <a href="/#brands">Brands</a>
+      <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+    <form class="searchbox" action="{% url 'catalogue' %}" role="search">
+      <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg></button>
+      <input name="q" type="search" aria-label="Search supplements" placeholder="Search supplements..." value="{{ query|default:'' }}">
+    </form>
+    {% if storefront.whatsapp_url %}
+      <a class="header-chat" href="{{ storefront.whatsapp_url }}" target="_blank" rel="noopener" aria-label="Message on WhatsApp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    {% endif %}
+    <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+  </div>
+</header>

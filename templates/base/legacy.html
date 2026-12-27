@@ -1,0 +1,9 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block legacy_head %}
+  <link rel="stylesheet" href="{% static 'css/legacy.css' %}">
+{% endblock %}
+{% block content %}{% block start %}{% endblock %}{% endblock %}
+{% block extra_scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+{% endblock %}

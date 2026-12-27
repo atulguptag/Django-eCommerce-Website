@@ -1,0 +1,39 @@
+{% extends 'base/base.html' %}
+{% block title %}All products | {{ storefront.name }}{% endblock %}
+{% block content %}
+<div class="wrap inner" id="products" hx-history-elt>
+  <a class="back" href="/">← Home</a>
+  <h1>All products</h1>
+  <form id="filters" action="/catalogue/" method="get" hx-get="/catalogue/" hx-trigger="submit, change, input delay:300ms target:input[type=search]" hx-target="#results" hx-sync="this:replace" hx-push-url="true">
+    <div class="tools">
+      <input name="q" type="search" aria-label="Search catalogue" placeholder="Search by product, brand or flavour" value="{{ query }}">
+      <select name="sort" aria-label="Sort by">
+        <option value="">Featured first</option>
+        <option value="priceAsc" {% if selected_sort == 'priceAsc' %}selected{% endif %}>Price low to high</option>
+        <option value="priceDesc" {% if selected_sort == 'priceDesc' %}selected{% endif %}>Price high to low</option>
+        <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Name A–Z</option>
+      </select>
+      <button class="btn" type="submit">Search</button>
+    </div>
+    <details class="category-filter" open>
+      <summary>Categories</summary>
+      <fieldset>
+      <legend class="sr-only">Choose categories</legend>
+      {% for category in categories %}
+        <label class="chip"><input name="category" type="checkbox" value="{{ category.slug }}" {% if category.slug in selected_categories %}checked{% endif %}><span>{{ category.category_name }}</span></label>
+      {% endfor %}
+      </fieldset>
+    </details>
+    <details {% if selected_brands %}open{% endif %}>
+      <summary>Brands</summary>
+      {% for brand in brands %}
+        <label class="chip"><input name="brand" type="checkbox" value="{{ brand.slug }}" {% if brand.slug in selected_brands %}checked{% endif %}><span>{{ brand.name }}</span></label>
+      {% endfor %}
+    </details>
+    <div class="filter-end">
+      <a href="/catalogue/">Clear filters</a>
+    </div>
+  </form>
+  <div id="results" aria-live="polite">{% include 'components/results.html' %}</div>
+</div>
+{% endblock %}

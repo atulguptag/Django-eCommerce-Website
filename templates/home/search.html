@@ -1,4 +1,4 @@
-{% extends "base/base.html"%}
+{% extends "base/legacy.html"%}
 {% block title %}Search Product{% endblock %}
 {% block start %}
 
@@ -21,12 +21,20 @@
       <div class="col-md-3">
         <figure class="card card-product-grid">
           <div class="img-wrap">
-            <img src="{{product.product_images.first.image_url}}" />
+            <img src="{{ product.primary_image_url }}" alt="{{ product.product_name }}" />
           </div>
           <figcaption class="info-wrap border-top">
+            {% if product.brand %}
+            <small class="text-muted">{{ product.brand.name }}</small>
+            {% endif %}
             <a href="{% url 'get_product' product.slug %}" class="title">
               <b>{{ product.product_name }}</b></a>
-            <div class="price mt-2">₹{{ product.price }}.00</div>
+            <div class="price mt-2">₹{{ product.display_selling_price }}</div>
+            {% if product.is_in_stock %}
+            <small class="text-success">Available</small>
+            {% else %}
+            <small class="text-danger">Out of stock</small>
+            {% endif %}
           </figcaption>
         </figure>
       </div>

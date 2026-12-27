@@ -1,0 +1,86 @@
+import io
+import os
+import runpy
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from decouple import Config, RepositoryEmpty
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.files.storage import default_storage
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import DatabaseError
+from django.http import Http404
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
+from PIL import Image
+
+from ecomm.views import catalogue_photo
+from products.admin import CataloguePhotoField
+
+
+class ProductionSettingsTests(SimpleTestCase):
+    def load_settings(self, **overrides):
+        env = {
+            "SECRET_KEY": "only-for-django-settings-tests-" * 3,
+            "RAILWAY_PUBLIC_DOMAIN": "test-shop.up.railway.app",
+            "RAILWAY_ENVIRONMENT_ID": "test",
+            "TRUST_PROXY_HTTPS": "True",
+            "STORE_PREVIEW": "True",
+            "DATABASE_URL": "postgresql://owner@example.invalid/shop",
+            **overrides,
+        }
+        # Isolate settings from both the developer's environment and their .env.
+        with patch.dict(os.environ, env, clear=True), patch("decouple.config", Config(RepositoryEmpty())):
+            return runpy.run_path(str(settings.BASE_DIR / "ecomm/settings.py"))
+
+    def test_railway_defaults(self):
+        config = self.load_settings()
+        self.assertFalse(config["DEBUG"])
+        self.assertFalse(config["STORE_PREVIEW"])
+        self.assertEqual(config["ALLOWED_HOSTS"], ["test-shop.up.railway.app", "healthcheck.railway.app"])
+        database = config["DATABASES"]["default"]
+        self.assertEqual(database["ENGINE"], "django.db.backends.postgresql")
+        self.assertEqual(database["OPTIONS"]["sslmode"], "require")
+        for setting in ("SECURE_SSL_REDIRECT", "SESSION_COOKIE_SECURE", "CSRF_COOKIE_SECURE"):
+            self.assertTrue(config[setting])
+        self.assertEqual(config["SECURE_PROXY_SSL_HEADER"], ("HTTP_X_FORWARDED_PROTO", "https"))
+        self.assertNotIn("SECURE_PROXY_SSL_HEADER", self.load_settings(TRUST_PROXY_HTTPS="False"))
+
+    def test_rejects_unsafe_deployment(self):
+        for field, value in (
+            ("DATABASE_URL", ""),
+            ("DATABASE_URL", "sqlite:///db.sqlite3"),
+            ("DATABASE_URL", "postgres://db.example/shop?sslmode=disable"),
+            ("RAILWAY_PUBLIC_DOMAIN", ""),
+            ("ALLOWED_HOSTS", "*"),
+            ("CSRF_TRUSTED_ORIGINS", "https://*.example.org"),
+            ("SECRET_KEY", "replace-me"),
+            ("DEBUG", "True"),
+        ):
+            with self.subTest(field=field, value=value), self.assertRaises(ImproperlyConfigured):
+                self.load_settings(**{field: value})
+
+
+class DeploymentTests(TestCase):
+    def test_healthcheck_probes_database(self):
+        self.assertContains(self.client.get("/healthz/"), "ok")
+        with patch("ecomm.views.Product.objects.exists", side_effect=DatabaseError("private details")):
+            self.assertNotContains(self.client.get("/healthz/"), "private details", status_code=503)
+
+    def test_only_catalogue_photos_are_served(self):
+        request = RequestFactory().get("/")
+        with TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+            photo = io.BytesIO()
+            Image.new("RGB", (12, 12)).save(photo, format="PNG")
+            field = CataloguePhotoField()
+            with self.assertRaises(ValidationError):
+                field.clean(SimpleUploadedFile("bad.jpg", photo.getvalue()))
+            upload = field.clean(SimpleUploadedFile("pack.png", photo.getvalue()))
+            default_storage.save("products/pack.png", upload)
+            response = catalogue_photo(request, "products", "pack.png")
+            self.addCleanup(response.close)
+            self.assertEqual(response["Content-Type"], "image/png")
+            self.assertEqual(b"".join(response.streaming_content), photo.getvalue())
+            for scope, name in (("profile", "pack.png"), ("products", "bad.svg"), ("brands", "missing.jpg")):
+                with self.assertRaises(Http404):
+                    catalogue_photo(request, scope, name)

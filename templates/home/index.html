@@ -1,114 +1,64 @@
-{% extends "base/base.html"%} {% block start %}
-<style>
-  .filter-section {
-    margin-bottom: 20px;
-  }
-
-  .form-group {
-    margin-bottom: 10px;
-  }
-
-  @keyframes appear {
-    from {
-      opacity: 0;
-      scale: 0.5;
-    }
-
-    to {
-      opacity: 1;
-      scale: 1;
-    }
-  }
-
-  .card {
-    animation: appear linear;
-    animation-timeline: view();
-    animation-range: entry 0% cover 40%;
-  }
-</style>
-<div class="container mt-3 pt-3">
-  {% include 'base/alert.html' %}
-  <!-- Filter Section -->
-  <div class="filter-section mb-3">
-    <form method="GET" class="row">
-      <div class="form-group col-md-6">
-        <label for="category">Category:</label>
-        <select id="category" name="category" class="form-control" onchange="this.form.submit()">
-          <option value="">All</option>
-          {% for category in categories %}
-          <option value="{{ category.category_name }}" {% if selected_category == category.category_name %}selected{%endif %}>
-            {{ category.category_name }}
-          </option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <!-- Sort Section -->
-      <div class="form-group col-md-6">
-        <label for="sort">Sort by:</label>
-        <select id="sort" name="sort" class="form-control" onchange="this.form.submit()">
-          <option value="">Select</option>
-          <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest</option>
-          <option value="priceAsc" {% if selected_sort == 'priceAsc' %}selected{% endif %}>Price: Low-High</option>
-          <option value="priceDesc" {% if selected_sort == 'priceDesc' %}selected{% endif %}>Price: High-Low</option>
-        </select>
-      </div>
-    </form>
-  </div>
-
-  <!-- Product List -->
-  <div class="row">
-    {% for product in products %}
-    <div class="col-md-3">
-      <figure class="card card-product-grid">
-        <div class="img-wrap">
-          <img src="{{product.product_images.first.image_url}}" />
+{% extends 'base/base.html' %}
+{% load static %}
+{% block title %}{{ storefront.name }} | Supplements in {{ storefront.city }}{% endblock %}
+{% block content %}
+<div class="wrap home">
+  <section class="hero" aria-label="Store highlights">
+    <div class="slide">
+      <img src="{% static 'images/fuel.webp' %}" fetchpriority="high" alt="">
+      <div class="pitch">
+        <p class="eyebrow">Sports nutrition · {{ storefront.city }}</p>
+        <h1>Fuel your<br><em>progress.</em></h1>
+        <p>Explore supplements, compare prices and enquire directly on WhatsApp.</p>
+        <div class="actions">
+          <a href="/catalogue/" class="btn orange" aria-label="Shop supplements">Browse products <span aria-hidden="true">→</span></a>
+          {% if storefront.whatsapp_url %}<a class="btn outline" href="{{ storefront.whatsapp_url }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp us</a>{% endif %}
         </div>
-        <figcaption class="info-wrap border-top">
-          <a href="{% url 'get_product' product.slug %}" class="title">
-            <b>{{ product.product_name }}</b></a>
-          <div class="price mt-2">₹{{product.price}}.00</div>
-        </figcaption>
-      </figure>
+      </div>
     </div>
-    {% endfor %}
-  </div>
-
-  <!-- Pagination Section -->
-  <nav aria-label="Page navigation example">
-    <ul class="pagination justify-content-center mb-4">
-      {% if products.has_previous %}
-      <li class="page-item">
-        <a class="page-link" href="?page={{ products.previous_page_number }}" aria-label="Previous">
-          <span aria-hidden="true">&laquo; Previous</span>
-        </a>
-      </li>
-      {% else %}
-      <li class="page-item disabled">
-        <a class="page-link">Previous</a>
-      </li>
-      {% endif %}
-
-      {% for num in products.paginator.page_range %}
-      <li class="page-item {% if products.number == num %}active{% endif %}">
-        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
-      </li>
-      {% endfor %}
-
-      {% if products.has_next %}
-      <li class="page-item">
-        <a class="page-link" href="?page={{ products.next_page_number }}" aria-label="Next">
-          <span aria-hidden="true">Next &raquo;</span>
-        </a>
-      </li>
-      {% else %}
-      <li class="page-item disabled">
-        <a class="page-link">Next</a>
-      </li>
-      {% endif %}
-    </ul>
-  </nav>
-
+    <div class="slide" hidden>
+      <img src="{% static 'images/home-hero.webp' %}" alt="" loading="lazy">
+      <div class="pitch">
+        <p class="eyebrow">Explore the range</p>
+        <h2>Find your<br><em>flavour.</em></h2>
+        <p>Compare sizes, flavours and prices across your favourite supplement brands.</p>
+        <div class="actions"><a href="/catalogue/" class="btn orange">All products <span>→</span></a><a href="#brands" class="btn outline">Browse brands</a></div>
+      </div>
+    </div>
+    <div class="slide-dots"><button aria-label="Store overview" aria-pressed="true"></button><button aria-label="Explore the range" aria-pressed="false"></button></div>
+    <div class="slide-buttons"><button aria-label="Previous slide">‹</button><button aria-label="Next slide">›</button></div>
+  </section>
+  <section id="categories" class="shelf">
+    <div class="section-row">
+      <h2>Shop by category</h2>
+      <a class="more" href="/catalogue/#filters" aria-label="View all categories">View all <span>→</span></a>
+    </div>
+    {% if categories %}
+      <div class="categories{% if categories|length < 3 %} short{% endif %}">
+        {% for category in categories %}
+          <a href="/catalogue/?category={{ category.slug }}#products">
+            <div>{% if category.category_image %}<img src="{{ category.category_image }}" alt="">{% else %}<i class="fas fa-dumbbell"></i>{% endif %}</div>
+            {{ category.category_name }}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">Catalogue coming soon. Contact the store for details.</p>
+    {% endif %}
+  </section>
+  {% if featured_products %}
+    <section id="products" class="shelf">
+      <div class="section-row"><h2>Featured products</h2><a class="more" href="/catalogue/">All products <span>→</span></a></div>
+      {% include 'components/store_grid.html' with items=featured_products %}
+    </section>
+  {% endif %}
+  <section id="brands" class="shelf">
+    {% if brands %}
+      <div class="section-row"><h2>Shop by brand</h2><a class="more" href="/catalogue/#filters" aria-label="View all brands">View all <span>→</span></a></div>
+      <div class="brands">
+        {% for brand in brands %}<a href="/catalogue/?brand={{ brand.slug }}#products">{% if brand.display_logo_url %}<img loading="lazy" alt="{{ brand.name }}" src="{{ brand.display_logo_url }}">{% else %}{{ brand.name }}{% endif %}</a>{% endfor %}
+      </div>
+    {% else %}<p>Contact the store to ask about available brands.</p>{% endif %}
+  </section>
 </div>
-
 {% endblock %}

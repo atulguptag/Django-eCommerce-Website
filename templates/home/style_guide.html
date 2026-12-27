@@ -1,0 +1,80 @@
+{% extends 'base/base.html' %}
+{% block title %}Design system | Sardar Ji Supplement Wale{% endblock %}
+{% block meta_description %}Storefront component preview for Sardar Ji Supplement Wale.{% endblock %}
+{% block content %}
+<div class="site-container py-10 md:py-14">
+  <div class="max-w-3xl">
+    <p class="type-label text-brand-orange-deep">Storefront foundation</p>
+    <h1 class="type-page mt-2">Design system</h1>
+    <p class="type-body mt-3 text-muted">Sardar Ji Supplement Wale</p>
+  </div>
+
+  <section class="mt-12 border-t border-line pt-8" aria-labelledby="colours-heading">
+    <h2 id="colours-heading" class="type-section">Colours</h2>
+    <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <div><div class="h-20 rounded-md bg-brand-ink"></div><p class="type-meta mt-2">Charcoal</p></div>
+      <div><div class="h-20 rounded-md bg-brand-orange"></div><p class="type-meta mt-2">Orange</p></div>
+      <div><div class="h-20 rounded-md border border-line bg-surface"></div><p class="type-meta mt-2">White</p></div>
+      <div><div class="h-20 rounded-md border border-line bg-canvas"></div><p class="type-meta mt-2">Neutral</p></div>
+      <div><div class="h-20 rounded-md bg-stock-in"></div><p class="type-meta mt-2">WhatsApp green</p></div>
+    </div>
+  </section>
+
+  <section class="mt-12 border-t border-line pt-8" aria-labelledby="typography-heading">
+    <h2 id="typography-heading" class="type-section">Typography</h2>
+    <div class="mt-6 space-y-5">
+      <p class="type-hero">Fuel your next session.</p>
+      <p class="type-page">Supplements for every goal</p>
+      <p class="type-section">Whey Protein</p>
+      <p class="type-card">Product name and size</p>
+      <p class="type-body max-w-xl">A clear body style for product information, comparisons and store details.</p>
+      <p class="type-meta">Brand · Category · 1.8 kg</p>
+      <p class="type-price">₹5,499</p>
+    </div>
+  </section>
+
+  <section class="mt-12 border-t border-line pt-8" aria-labelledby="actions-heading">
+    {% include 'components/section_header.html' with heading='Actions' subtitle='Primary, secondary and contact controls.' only %}
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <button type="button" class="site-btn site-btn-primary">Primary action</button>
+      <button type="button" class="site-btn site-btn-secondary">Secondary action</button>
+      <button type="button" class="site-btn site-btn-outline">Outline action</button>
+      <button type="button" class="site-btn site-btn-whatsapp"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</button>
+      <button type="button" class="site-btn-icon border border-line bg-white text-brand-ink" aria-label="Search" title="Search"><i class="fas fa-search" aria-hidden="true"></i></button>
+      <button type="button" class="site-btn site-btn-primary" disabled>Unavailable</button>
+    </div>
+  </section>
+
+  <section id="product-cards" class="mt-12 border-t border-line pt-8" aria-labelledby="products-heading">
+    {% url 'catalogue' as catalogue_url %}
+    {% include 'components/section_header.html' with heading='Product cards' subtitle='Catalogue grid at phone, tablet and desktop widths.' view_all_url=catalogue_url only %}
+    <div class="site-product-grid mt-6">
+      {% include 'components/product_card.html' with product=demo_product product_url='#product-cards' only %}
+      {% include 'components/product_card.html' with product=demo_product_no_image product_url='#product-cards' only %}
+      {% include 'components/product_card.html' with product=demo_product product_url='#product-cards' only %}
+      {% include 'components/product_card.html' with product=demo_product_no_image product_url='#product-cards' only %}
+    </div>
+  </section>
+
+  <section class="mt-12 border-t border-line pt-8" aria-labelledby="labels-heading">
+    <h2 id="labels-heading" class="type-section">Price and discounts</h2>
+    <div class="mt-6 flex flex-wrap gap-10">
+      {% include 'components/price.html' with selling_price=5499 mrp=6499 discount_percentage=15 only %}
+      {% include 'components/price.html' with selling_price=1299 mrp=1499 discount_amount=200 only %}
+    </div>
+  </section>
+
+  <section class="mt-12 border-t border-line pt-8" aria-labelledby="discovery-heading">
+    <h2 id="discovery-heading" class="type-section">Discovery cards</h2>
+    <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+      {% include 'components/category_card.html' with category=demo_category category_url='#discovery-heading' only %}
+      {% include 'components/brand_card.html' with brand=demo_brand brand_url='#discovery-heading' only %}
+    </div>
+  </section>
+
+  <section class="mt-12 border-t border-line pt-8" aria-labelledby="empty-heading">
+    <h2 id="empty-heading" class="type-section">Empty state</h2>
+    {% include 'components/empty_state.html' with heading='No products found' message='Try another category or search term.' action_url=catalogue_url only %}
+  </section>
+</div>
+{% endblock %}

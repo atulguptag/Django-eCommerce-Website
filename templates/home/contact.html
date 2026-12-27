@@ -1,6 +1,6 @@
-{% extends "base/base.html" %}
+{% extends "base/legacy.html" %}
 {% load static %}
-{% block title %}Contact FootFusion{% endblock %}
+{% block title %}Contact | Sardar Ji Supplement Wale{% endblock %}
 {% block start %}
 
 <!-- Hero Section -->
@@ -255,14 +255,12 @@
                 <span class="accordion-icon">
                   <i class="fas fa-shipping-fast"></i>
                 </span>
-                <span class="accordion-title">How can I track my order?</span>
+                <span class="accordion-title">How can I check product availability?</span>
               </button>
             </div>
             <div id="faq1" class="accordion-collapse collapse show">
               <div class="accordion-body">
-                <p>You can track your order by logging into your account and visiting the "Your Orders" section. You'll
-                  find real-time tracking information and delivery updates there. We also send email notifications at
-                  each stage of your order's journey.</p>
+                <p>Contact the store with the product name, size, and flavour to confirm current availability.</p>
               </div>
             </div>
           </div>
@@ -278,9 +276,7 @@
             </div>
             <div id="faq2" class="accordion-collapse collapse">
               <div class="accordion-body">
-                <p>We offer a hassle-free 30-day return policy for most items. Products must be in original condition
-                  with tags attached. Simply initiate a return through your account dashboard or contact our support
-                  team for assistance.</p>
+                <p>Contact the store directly to ask about returns for a purchase.</p>
               </div>
             </div>
           </div>
@@ -291,14 +287,12 @@
                 <span class="accordion-icon">
                   <i class="fas fa-truck"></i>
                 </span>
-                <span class="accordion-title">How long does shipping take?</span>
+                <span class="accordion-title">Can I ask about delivery?</span>
               </button>
             </div>
             <div id="faq3" class="accordion-collapse collapse">
               <div class="accordion-body">
-                <p>Standard shipping typically takes 3-5 business days within India. Express shipping options are
-                  available for next-day delivery in major cities. International shipping times vary by destination but
-                  usually take 7-14 business days.</p>
+                <p>Contact the store with your location to ask about available delivery options.</p>
               </div>
             </div>
           </div>
@@ -309,13 +303,12 @@
                 <span class="accordion-icon">
                   <i class="fas fa-credit-card"></i>
                 </span>
-                <span class="accordion-title">What payment methods do you accept?</span>
+                <span class="accordion-title">Can I pay on this website?</span>
               </button>
             </div>
             <div id="faq4" class="accordion-collapse collapse">
               <div class="accordion-body">
-                <p>We accept all major credit cards, debit cards, UPI payments, net banking, and digital wallets. All
-                  transactions are secured with industry-standard encryption to protect your financial information.</p>
+                <p>This website is a catalogue and does not accept online payments. Contact the store to discuss purchasing options.</p>
               </div>
             </div>
           </div>
@@ -981,6 +974,16 @@
   }
 
   [data-aos].aos-animate {
+    pointer-events: auto;
+  }
+
+  .main-contact-section .row.g-5 {
+    margin-inline: 0;
+  }
+
+  .main-contact-section [data-aos] {
+    transform: none !important;
+    opacity: 1 !important;
     pointer-events: auto;
   }
 

@@ -1,0 +1,13 @@
+{% url 'catalogue' as catalogue_url %}
+<a href="{% if category_url %}{{ category_url }}{% else %}{{ catalogue_url }}?category={{ category.slug|urlencode }}#products{% endif %}" class="group flex min-h-32 flex-col items-start justify-between rounded-md border border-line bg-surface p-4 transition-colors hover:border-brand-orange focus-visible:border-brand-orange">
+  <span class="flex size-12 items-center justify-center overflow-hidden rounded-sm bg-canvas text-brand-orange-deep">
+    {% if category.image %}
+      <img src="{{ category.image.url }}" alt="" loading="lazy" class="h-full w-full object-cover">
+    {% elif category.category_image %}
+      <img src="{{ category.category_image }}" alt="" loading="lazy" class="h-full w-full object-cover">
+    {% else %}
+      <i class="fas fa-layer-group text-lg" aria-hidden="true"></i>
+    {% endif %}
+  </span>
+  <span class="type-card mt-4 text-brand-ink group-hover:text-brand-orange-deep">{{ category.category_name }}</span>
+</a>

@@ -1,0 +1,16 @@
+{% load humanize %}
+<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+  {% if selling_price or selling_price == 0 %}
+    <span class="type-price">₹{{ selling_price|floatformat:'-2'|intcomma }}</span>
+  {% else %}
+    <span class="type-card text-brand-ink">Price on request</span>
+  {% endif %}
+  {% if mrp and selling_price and mrp > selling_price %}
+    <span class="type-meta line-through">₹{{ mrp|floatformat:'-2'|intcomma }}</span>
+    {% if discount_percentage %}
+      <span class="text-xs font-semibold text-brand-orange-deep">{{ discount_percentage }}% off</span>
+    {% elif discount_amount %}
+      <span class="text-xs font-semibold text-brand-orange-deep">Save ₹{{ discount_amount|floatformat:'-2'|intcomma }}</span>
+    {% endif %}
+  {% endif %}
+</div>

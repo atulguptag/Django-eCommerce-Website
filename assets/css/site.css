@@ -1,0 +1,65 @@
+@import "tailwindcss" source(none);
+@source "../../templates";
+
+@theme {
+  --color-brand-ink: #191f20;
+  --color-brand-ink-soft: #2a3232;
+  --color-brand-orange: #f47735;
+  --color-brand-orange-hover: #ff9257;
+  --color-brand-orange-deep: #a83e16;
+  --color-surface: #ffffff;
+  --color-canvas: #f4f6f5;
+  --color-muted: #586664;
+  --color-line: #dce2df;
+  --color-stock-in: #176345;
+  --color-stock-in-bg: #e4f4eb;
+  --color-stock-low: #895400;
+  --color-stock-low-bg: #fff0ce;
+  --color-stock-out: #a63232;
+  --color-stock-out-bg: #fae9e8;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background: var(--color-canvas); color: var(--color-brand-ink); font-family: var(--font-sans); }
+  button, input { font: inherit; }
+  a, button, summary, input { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid var(--color-brand-orange); outline-offset: 3px; }
+  img { max-width: 100%; }
+}
+
+@layer components {
+  .site-header a, .site-footer a { color: inherit; text-decoration: none; }
+  .site-container { width: min(calc(100% - 2.5rem), 76rem); margin-inline: auto; }
+  .type-hero { @apply text-4xl leading-tight font-bold md:text-5xl; }
+  .type-page { @apply text-3xl leading-tight font-bold md:text-4xl; }
+  .type-section { @apply text-2xl leading-snug font-bold; }
+  .type-card { @apply text-base leading-snug font-semibold; }
+  .type-body { @apply text-base leading-relaxed; }
+  .type-meta { @apply text-sm leading-relaxed text-muted; }
+  .type-label { @apply text-xs font-semibold uppercase text-muted; }
+  .type-price { @apply text-xl font-bold text-brand-ink; }
+
+  .site-btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors duration-150; }
+  .site-btn:disabled, .site-btn[aria-disabled="true"] { opacity: .48; cursor: not-allowed; }
+  .site-btn-primary { @apply bg-brand-orange text-brand-ink hover:bg-brand-orange-hover; }
+  .site-btn-secondary { @apply bg-brand-ink text-white hover:bg-brand-ink-soft; }
+  .site-btn-outline { @apply border border-line bg-surface text-brand-ink hover:border-brand-orange-deep hover:text-brand-orange-deep; }
+  .site-btn-whatsapp { @apply bg-stock-in text-white hover:bg-brand-ink-soft; }
+  .site-btn-icon { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-md transition-colors duration-150; }
+  .site-btn-icon:hover { background: rgb(255 255 255 / .12); }
+  .site-field { @apply min-h-11 w-full rounded-md border border-line bg-white px-4 text-sm text-brand-ink; }
+  .site-field::placeholder { color: var(--color-muted); }
+  .site-field:focus { border-color: var(--color-brand-orange-deep); outline: 3px solid rgb(244 119 53 / .22); }
+
+  .site-stock-badge { @apply inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-xs font-semibold; }
+  .site-stock-badge--in { @apply bg-stock-in-bg text-stock-in; }
+  .site-stock-badge--low { @apply bg-stock-low-bg text-stock-low; }
+  .site-stock-badge--out { @apply bg-stock-out-bg text-stock-out; }
+  .site-stock-dot { @apply size-1.5 rounded-full bg-current; }
+
+  .site-product-grid { @apply grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4; }
+  .site-menu summary::-webkit-details-marker { display: none; }
+  .site-menu summary { list-style: none; }
+}

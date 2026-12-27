@@ -1,0 +1,45 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrahead %}{{ block.super }}<script defer src="{% static 'js/htmx.min.js' %}"></script>{% endblock %}
+{% block bodyclass %}store-admin{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+  <div class="dash-heading">
+    <div><p class="kicker">{{ title }}</p><h1>Products</h1></div>
+    {% if perms.products.add_product %}<a class="primary" href="{% url 'admin:products_product_add' %}"><span>＋</span> Add product</a>{% endif %}
+  </div>
+  {% if catalogue != None %}
+    <section class="metrics" aria-label="Product counts">
+      <a href="{% url 'admin:index' %}"><span>All products</span><strong>{{ total }}</strong></a>
+      <a href="?visibility=published"><span>Published</span><strong>{{ published }}</strong></a>
+      <a href="?visibility=hidden"><span>Hidden</span><strong>{{ hidden }}</strong></a>
+    </section>
+    <section class="workspace">
+      <form class="dashboard-filter" action="{% url 'admin:index' %}" method="get" hx-get="{% url 'admin:index' %}" hx-trigger="submit, change, input delay:250ms target:input[type=search]" hx-target="#product-table" hx-sync="this:replace" hx-replace-url="true">
+        <input type="search" aria-label="Search products" name="q" placeholder="Search products, brands or SKUs" value="{{ search }}">
+        <select name="category" aria-label="Category">
+          <option value="">All categories</option>
+          {% for c in categories %}<option value="{{ c.slug }}" {% if category_slug == c.slug %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+        <select name="visibility" aria-label="Visibility">
+          <option value="">All products</option>
+          <option value="published" {% if visibility == 'published' %}selected{% endif %}>Published</option>
+          <option value="hidden" {% if visibility == 'hidden' %}selected{% endif %}>Hidden</option>
+          <option value="featured" {% if visibility == 'featured' %}selected{% endif %}>Featured</option>
+        </select>
+        <button class="subtle" type="submit">Search</button>
+      </form>
+      <div id="product-table" aria-live="polite">{% include "admin/store_rows.html" %}</div>
+    </section>
+    {% if storefront.preview %}<p class="admin-hint">This panel shows your saved products. Sample products appear only in the local storefront preview.</p>{% endif %}
+  {% endif %}
+  <section class="admin-links"><h2>Manage catalogue</h2>
+    <div>
+    {% for app in app_list %}{% for model in app.models %}
+      {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }} <span>→</span></a>{% elif model.add_url %}<a href="{{ model.add_url }}">Add {{ model.name }} <span>＋</span></a>{% endif %}
+    {% endfor %}{% empty %}<p>Ask the administrator for catalogue permissions.</p>{% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% url 'catalogue' as catalogue_url %}
+<a href="{% if brand_url %}{{ brand_url }}{% else %}{{ catalogue_url }}?brand={{ brand.slug|urlencode }}#products{% endif %}" class="group flex min-h-32 flex-col items-start justify-between rounded-md border border-line bg-surface p-4 transition-colors hover:border-brand-orange focus-visible:border-brand-orange">
+  <span class="flex h-12 w-full items-center justify-start">
+    {% if brand.display_logo_url %}
+      <img src="{{ brand.display_logo_url }}" alt="" loading="lazy" class="max-h-12 max-w-32 object-contain object-left">
+    {% else %}
+      <span class="flex size-12 items-center justify-center rounded-sm bg-brand-ink text-lg font-bold text-white">{{ brand.name|slice:':1' }}</span>
+    {% endif %}
+  </span>
+  <span class="type-card mt-4 text-brand-ink group-hover:text-brand-orange-deep">{{ brand.name }}</span>
+</a>

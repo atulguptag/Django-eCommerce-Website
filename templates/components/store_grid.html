@@ -1,0 +1,18 @@
+{% if storefront.preview %}<p class="preview">Local preview · Items marked “Sample” have illustrative prices.</p>{% endif %}
+<div class="product-grid">
+  {% for item in items %}
+    <article class="product-card">
+      <a href="{{ item.url }}?variant={{ item.selected.id }}">
+        <div class="pack">
+          {% if item.photo %}<img src="{{ item.photo }}" alt="{{ item.product_name }}" loading="lazy">{% else %}<span>Image coming soon</span>{% endif %}
+          {% if item.selected.discount %}<b class="discount">{{ item.selected.discount }}% off</b>{% endif %}
+        </div>
+        <p class="label">{{ item.brand|default:item.category }}{% if item.sample %} · Sample{% endif %}</p>
+        <h3>{{ item.product_name }}</h3>
+        <p class="muted">{{ item.selected.size }}{% if item.selected.flavour %} · {{ item.selected.flavour }}{% endif %}</p>
+        {% include 'components/price.html' with selling_price=item.selected.price mrp=item.selected.mrp only %}
+      </a>
+      <a class="btn light" href="{{ item.url }}?variant={{ item.selected.id }}" aria-label="View details of {{ item.product_name }}">View details <span aria-hidden="true">→</span></a>
+    </article>
+  {% endfor %}
+</div>

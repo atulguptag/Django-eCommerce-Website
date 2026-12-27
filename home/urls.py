@@ -3,9 +3,11 @@ from home.views import *
 
 urlpatterns = [
     path('', index, name="index"),
-    path('search/', product_search, name='product_search'),
-    path('contact/', contact, name='contact'),
-    path('about/', about, name='about'),
-    path('terms-and-conditions/', terms_and_conditions, name='terms-and-conditions'),
-    path('privacy-policy/', privacy_policy, name='privacy-policy'),
+    path('catalogue/', catalogue, name='catalogue'),
+    path('search/', catalogue, name='product_search'),
+    path('contact/', information, name='contact'),
+    path('about/', information, name='about'),
+    path('terms-and-conditions/', information, name='terms-and-conditions'),
+    path('privacy-policy/', information, name='privacy-policy'),
+    path('design-system/', style_guide, name='style_guide'),
 ]

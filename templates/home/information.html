@@ -1,0 +1,27 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ page|capfirst }} | {{ storefront.name }}{% endblock %}
+{% block content %}
+<div class="wrap inner info">
+  <a href="/" class="back">← Home</a>
+  {% if page == 'privacy-policy' %}
+    <h1>Privacy</h1>
+    <p>WhatsApp links open a separate service. The product and price in the draft are included in the link. Review your message before sending it. WhatsApp’s own privacy terms apply there.</p>
+  {% elif page == 'terms-and-conditions' %}
+    <h1>Catalogue terms</h1>
+    <p>Prices can change. Starting a WhatsApp enquiry does not create an order. Please confirm the exact pack, flavour and final price with the store.</p>
+  {% elif page == 'about' %}
+    <h1>About {{ storefront.name }}</h1>
+    <p>We’re a supplement shop in {{ storefront.city }}. Browse our range by brand or category, compare sizes and flavours, and ask us about a product on WhatsApp.</p>
+  {% else %}
+    <h1>Contact the store</h1>
+    <p><strong>{{ storefront.name }}</strong><br>{{ storefront.location|default:storefront.city }}</p>
+    {% if storefront.phone_url %}<a href="{{ storefront.phone_url }}">{{ storefront.phone_number }}</a>{% endif %}
+    {% if storefront.map_url %}<p><a href="{{ storefront.map_url }}">Get directions ↗</a></p>{% endif %}
+    {% if storefront.instagram_url %}<p><a href="{{ storefront.instagram_url }}">Instagram ↗</a></p>{% endif %}
+  {% endif %}
+  <div class="actions">
+    {% if storefront.whatsapp_url %}<a class="btn chat" href="{{ storefront.whatsapp_url }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp us</a>{% endif %}
+    <a class="btn" href="/catalogue/">Browse products</a>
+  </div>
+</div>
+{% endblock %}

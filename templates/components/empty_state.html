@@ -1,0 +1,6 @@
+<div class="border-y border-line py-12 text-center" role="status">
+  <i class="fas fa-box-open text-2xl text-muted" aria-hidden="true"></i>
+  <h2 class="type-section mt-4">{{ heading|default:'Nothing here yet' }}</h2>
+  {% if message %}<p class="type-meta mx-auto mt-2 max-w-md">{{ message }}</p>{% endif %}
+  {% if action_url %}<a href="{{ action_url }}" class="site-btn site-btn-primary mt-5">{{ action_label|default:'Browse products' }}</a>{% endif %}
+</div>

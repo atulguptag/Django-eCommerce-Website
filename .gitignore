@@ -160,3 +160,16 @@ cython_debug/
 #.idea/
 
 /staticfiles
+
+# Environment, backups and local catalogue uploads
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+*.dump
+*.pgpass
+/backups/
+/uploads/
+/public/media/products/
+/public/media/brands/
+.DS_Store

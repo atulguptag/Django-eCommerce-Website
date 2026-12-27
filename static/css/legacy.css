@@ -1,0 +1,6 @@
+@layer theme, base, legacy, components, utilities;
+@import url("bootstrap.css") layer(legacy);
+@import url("ui.css") layer(legacy);
+@import url("responsive.css") layer(legacy);
+@import url("contact.css") layer(legacy);
+@import url("https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css") layer(legacy);

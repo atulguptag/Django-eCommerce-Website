@@ -1,75 +1,76 @@
-from django.db.models import Q
+from django.conf import settings
+from django.core.paginator import Paginator
+from django.http import Http404
 from django.shortcuts import render
-from products.models import Product, Category
-from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
+from django.templatetags.static import static
+from django.views.decorators.http import require_GET
+from django.views.decorators.vary import vary_on_headers
 
-# Create your views here.
+from products.catalogue import Catalogue
 
 
+@require_GET
 def index(request):
-    query = Product.objects.all()
-    categories = Category.objects.all()
-    selected_sort = request.GET.get('sort')
-    selected_category = request.GET.get('category')
+    store = Catalogue()
+    return render(request, "home/index.html", {
+        "categories": store.categories[:8],
+        "brands": store.brands[:8],
+        "featured_products": store.listed[:8],
+    })
 
-    if selected_category:
-        query = query.filter(category__category_name=selected_category)
 
-    if selected_sort:
-        if selected_sort == 'newest':
-            query = query.filter(newest_product=True).order_by('category_id')
-        elif selected_sort == 'priceAsc':
-            query = query.order_by('price')
-        elif selected_sort == 'priceDesc':
-            query = query.order_by('-price')
+@require_GET
+@vary_on_headers("HX-Request", "HX-History-Restore-Request")
+def catalogue(request):
+    store = Catalogue()
+    params = request.GET
+    products = Paginator(store.filter(params), 16).get_page(params.get("page"))
+    partial = request.headers.get("HX-Request") and not request.headers.get("HX-History-Restore-Request")
+    template = "components/results.html" if partial else "home/catalogue.html"
+    return render(request, template, {
+        "products": products,
+        "categories": store.categories,
+        "brands": store.brands,
+        "selected_categories": params.getlist("category"),
+        "selected_brands": params.getlist("brand"),
+        "selected_sort": params.get("sort"),
+        "query": params.get("q", ""),
+    })
 
-    page = request.GET.get('page', 1)
-    paginator = Paginator(query, 20)
 
-    try:
-        products = paginator.page(page)
-    except PageNotAnInteger:
-        products = paginator.page(1)
-    except EmptyPage:
-        products = paginator.page(paginator.num_pages)
-    except Exception as e:
-        print(e)
+def information(request):
+    return render(request, "home/information.html", {"page": request.resolver_match.url_name})
 
-    context = {
-        'products': products,
-        'categories': categories,
-        'selected_category': selected_category,
-        'selected_sort': selected_sort,
+
+@require_GET
+def style_guide(request):
+    if not settings.DEBUG:
+        raise Http404
+
+    demo_brand = {'name': 'Demo Nutrition', 'slug': 'demo-nutrition'}
+    demo_product = {
+        'product_name': 'Whey Protein Blend',
+        'slug': 'demo-whey-protein',
+        'brand': demo_brand,
+        'primary_image_url': static('images/demo-supplement.jpg'),
+        'primary_variant': {'size_weight': '1.8 kg', 'flavour': 'Chocolate'},
+        'display_selling_price': 5499,
+        'display_mrp': 6499,
+        'discount_percentage': 15,
     }
-    return render(request, 'home/index.html', context)
-
-
-def product_search(request):
-    query = request.GET.get('q', '')
-
-    if query:
-        # Search for products that contain the query string in their product_name field
-        products = Product.objects.filter(Q(product_name__icontains=query) | Q(
-            product_name__istartswith=query))
-    else:
-        products = Product.objects.none()
-
-    context = {'query': query, 'products': products}
-    return render(request, 'home/search.html', context)
-
-
-def contact(request):
-    context = {"form_id": "xgvvlrvn"}
-    return render(request, 'home/contact.html', context)
-
-
-def about(request):
-    return render(request, 'home/about.html')
-
-
-def terms_and_conditions(request):
-    return render(request, 'home/terms_and_conditions.html')
-
-
-def privacy_policy(request):
-    return render(request, 'home/privacy_policy.html')
+    demo_product_no_image = {
+        **demo_product,
+        'product_name': 'Creatine Monohydrate',
+        'slug': 'demo-creatine',
+        'primary_image_url': '',
+        'primary_variant': {'size_weight': '300 g', 'flavour': ''},
+        'display_selling_price': 1299,
+        'display_mrp': 1499,
+        'discount_percentage': 13,
+    }
+    return render(request, 'home/style_guide.html', {
+        'demo_product': demo_product,
+        'demo_product_no_image': demo_product_no_image,
+        'demo_category': {'category_name': 'Whey Protein', 'slug': 'whey-protein'},
+        'demo_brand': demo_brand,
+    })

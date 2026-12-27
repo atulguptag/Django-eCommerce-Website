@@ -34,8 +34,6 @@
         <h5 class="section-heading fw-semibold mb-3">Quick Links</h5>
         <ul class="list-unstyled footer-links">
           <li class="mb-2"><a href="{% url 'index' %}" class="footer-link">Home</a></li>
-          <li class="mb-2"><a href="{% url 'order_history' %}" class="footer-link">Your Orders</a></li>
-          <li class="mb-2"><a href="{% url 'wishlist' %}" class="footer-link">Wishlist</a></li>
           <li class="mb-2"><a href="{% url 'contact' %}" class="footer-link">Contact Us</a></li>
           <li class="mb-2"><a href="{% url 'about' %}" class="footer-link">About Us</a></li>
         </ul>
@@ -53,23 +51,8 @@
         </ul>
       </div>
 
-      <!-- Account & Support -->
-      <div class="col-lg-2 col-md-6 col-6 mb-4">
-        <h5 class="section-heading fw-semibold mb-3">Account</h5>
-        <ul class="list-unstyled footer-links">
-          {% if user.is_authenticated %}
-          <li class="mb-2"><a href="{% url 'profile' username=user.username %}" class="footer-link">My Profile</a></li>
-          {% else %}
-          <li class="mb-2"><a href="{% url 'login' %}" class="footer-link">Sign In</a></li>
-          <li class="mb-2"><a href="{% url 'register' %}" class="footer-link">Register</a></li>
-          {% endif %}
-          <li class="mb-2"><a href="{% url 'shipping-address' %}" class="footer-link">Shipping Info</a></li>
-          <li class="mb-2"><a href="{% url 'product_reviews' %}" class="footer-link">My Reviews</a></li>
-        </ul>
-      </div>
-
       <!-- Contact Info -->
-      <div class="col-lg-2 col-md-6 col-6 mb-4">
+      <div class="col-lg-4 col-md-6 col-6 mb-4">
         <h5 class="section-heading fw-semibold mb-3">Contact</h5>
         <div class="contact-info">
           <div class="contact-item mb-2">

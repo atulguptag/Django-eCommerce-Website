@@ -1,0 +1,7 @@
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h2{% if heading_id %} id="{{ heading_id }}"{% endif %} class="type-section">{{ heading }}</h2>
+    {% if subtitle %}<p class="type-meta mt-1">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if view_all_url %}<a href="{{ view_all_url }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-orange-deep hover:underline">{{ view_all_label|default:'View all' }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+</div>

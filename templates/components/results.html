@@ -1,0 +1,13 @@
+<p class="result-count">{{ products.paginator.count }} product{{ products.paginator.count|pluralize }}{% if query %} matching “{{ query }}”{% endif %}</p>
+{% if products %}
+  {% include 'components/store_grid.html' with items=products %}
+  {% if products.has_other_pages %}
+    <nav aria-label="Catalogue pages" class="pagination">
+      {% if products.has_previous %}<a class="btn light" href="{% querystring page=products.previous_page_number %}#results">Previous</a>{% endif %}
+      {{ products.number }} / {{ products.paginator.num_pages }}
+      {% if products.has_next %}<a class="btn light" href="{% querystring page=products.next_page_number %}#results">Next</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty"><h2>No matches</h2><p>Try fewer filters or a different product name.</p><a class="btn" href="/catalogue/">Reset search</a></div>
+{% endif %}
